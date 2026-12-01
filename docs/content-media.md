@@ -69,3 +69,17 @@ Reduções aproximadas: 83% no desktop e 64% no mobile. São tamanhos dos arquiv
 Regerar: `node scripts/build-current-carousel.cjs caminho/para/ffmpeg.exe`. Use este script para a versão atual; `add-december-carousel.cjs` pertence às versões anteriores. A ordem do script e a lista de `ContentVideoCarousel.tsx` devem continuar iguais.
 
 Validação: decodificação integral do MP4 mobile sem erros, conferência por hash do primeiro quadro de cada um dos sete trechos na posição exata da montagem, verificação TypeScript e teste do carrossel em Chrome desktop e mobile emulado.
+
+### Reprodução ao rolar a página
+
+No desktop, a velocidade horizontal aumentou em 25% em relação à versão anterior (o multiplicador passou de 1,25 para 1,5625). A velocidade de reprodução dos vídeos permanece normal.
+
+No mobile, `useMobileShowcasePlayback` controla a montagem por proximidade, com margem de 80 px acima e abaixo da tela. Fora dessa área o vídeo pausa e volta ao tempo zero; ao se aproximar novamente ele reproduz do início. A aba oculta também pausa e zera. O arquivo usa preload metadata e reaproveita o cache; o reinício não exige novo download. O hook de reprodução contínua continua exclusivo do carrossel desktop neste componente.
+
+### Correções de continuidade e desempenho do carrossel desktop
+
+O desktop mantém a última velocidade aprovada (multiplicador 3,0517578125). A faixa usa Web Animations API com transform translate3d linear, sem atualizações de layout por quadro, e preserva a fase ao redimensionar. O loop repete os três primeiros cards, cobrindo toda a área de 2,6 cards no reinício. A faixa pausa fora da área próxima, em aba oculta e com preferência por movimento reduzido.
+
+Somente os vídeos próximos da área visível reproduzem; os demais pausam. Cards repetidos compartilham um relógio para evitar diferenças de tempo no fechamento do loop. Os arquivos de vídeo seguem em 29,97 fps, sem reconversão.
+
+Validação local: build de produção sem erros, posições da passagem do loop coincidentes com diferença inferior a 0,01 px, cobertura final de 149 px além da borda no viewport testado, fase preservada no resize e movimento reduzido respeitado. O teste automatizado Chromium com vídeos ativos mediu aproximadamente 29,97 callbacks requestAnimationFrame/s; com os vídeos ocultos, cerca de 59 fps. Portanto, a implementação permite movimento no compositor na frequência do dispositivo, mas 60 fps com vídeos ativos ainda não foi confirmado neste ambiente. Não confundir a taxa dos vídeos com a frequência de renderização da interface.

@@ -3,11 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import { useCarouselMotion } from "./useCarouselMotion";
 import { useAlwaysPlayingVideos } from "./useAlwaysPlayingVideos";
+import { useMobileShowcasePlayback } from "./useMobileShowcasePlayback";
 import styles from "./ContentVideoCarousel.module.css";
 
 const mediaPath = "/assets/videos/carrossel-01-12-v4";
 const videos = ["savana", "mgh", "nadia", "angheline", "diego", "carla", "mateus"];
-const renderedVideos = [...videos, videos[0]];
+// Cover the full 2.6-card viewport and entry offset when the loop wraps.
+const renderedVideos = [...videos, ...videos.slice(0, 3)];
 
 function DesktopCarousel() {
   const viewportRef = useRef<HTMLDivElement>(null);
@@ -25,7 +27,7 @@ function DesktopCarousel() {
                 src={`${mediaPath}/${file}.mp4`}
                 poster={`${mediaPath}/${file}.webp`}
                 width={720} height={1280}
-                autoPlay loop muted playsInline controls={false} controlsList="nodownload nofullscreen noplaybackrate" preload="auto" disablePictureInPicture disableRemotePlayback
+                loop muted playsInline controls={false} controlsList="nodownload nofullscreen noplaybackrate" preload="metadata" disablePictureInPicture disableRemotePlayback
               />
             </div>
           ))}
@@ -37,7 +39,7 @@ function DesktopCarousel() {
 
 function MobileShowcaseVideo() {
   const videoRef = useRef<HTMLDivElement>(null);
-  useAlwaysPlayingVideos(videoRef);
+  useMobileShowcasePlayback(videoRef);
 
   return (
     <div ref={videoRef} className={styles.mobileAsset} data-mobile-showcase aria-hidden="true">
@@ -46,7 +48,7 @@ function MobileShowcaseVideo() {
         src={`${mediaPath}/mobile.mp4`}
         poster={`${mediaPath}/savana.webp`}
         width={720} height={1280}
-        autoPlay loop muted playsInline controls={false} controlsList="nodownload nofullscreen noplaybackrate" preload="auto" disablePictureInPicture disableRemotePlayback
+        loop muted playsInline controls={false} controlsList="nodownload nofullscreen noplaybackrate" preload="metadata" disablePictureInPicture disableRemotePlayback
       />
       <span className={styles.watermark}>@vz.recs</span>
     </div>

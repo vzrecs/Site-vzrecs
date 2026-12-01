@@ -1,4 +1,4 @@
-import { useEffect, type RefObject } from "react";
+﻿import { useEffect, type RefObject } from "react";
 import styles from "./ContentVideoCarousel.module.css";
 
 export function useCarouselMotion(viewportRef: RefObject<HTMLDivElement | null>) {
@@ -6,68 +6,72 @@ export function useCarouselMotion(viewportRef: RefObject<HTMLDivElement | null>)
     const viewport = viewportRef.current;
     const frame = viewport?.parentElement;
     const track = viewport?.querySelector<HTMLElement>(`.${styles.track}`);
-    const sequence = track?.firstElementChild as HTMLElement | null;
-    if (!viewport || !frame || !track || !sequence) return;
+    if (!viewport || !frame || !track) return;
 
-    const mobile = matchMedia("(max-width: 767px)");
-    let distance = 0;
-    let position = 0;
-    let speed = 0;
-    let animationFrame = 0;
-    let lastTime = 0;
+    const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+    let animation: Animation | undefined;
+    let nearby = false;
+    let lastWidth = 0;
+    let lastFrameWidth = 0;
 
-    const paint = () => {
-      position = distance ? ((position % distance) + distance) % distance : 0;
-      track.style.transform = `translate3d(${-position}px, 0, 0)`;
-    };
-    const stop = () => {
-      cancelAnimationFrame(animationFrame);
-      animationFrame = 0;
-      lastTime = 0;
-    };
-    const tick = (time: number) => {
-      if (lastTime) position += Math.min(time - lastTime, 50) * speed / 1000;
-      lastTime = time;
-      paint();
-      animationFrame = requestAnimationFrame(tick);
-    };
-    const updateMotion = () => {
-      stop();
-      track.style.animationPlayState = document.hidden ? "paused" : "running";
-      if (mobile.matches && !document.hidden) {
-        animationFrame = requestAnimationFrame(tick);
-      }
+    const updatePlayback = () => {
+      if (!animation) return;
+      if (document.hidden || !nearby || reducedMotion.matches) animation.pause();
+      else animation.play();
     };
     const measure = () => {
-      const oldDistance = distance;
-      const gap = mobile.matches ? 14 : 24;
-      const cardWidth = mobile.matches ? viewport.clientWidth - 16 : (viewport.clientWidth - 2 * gap) / 2.6;
+      const width = viewport.clientWidth;
+      const frameWidth = frame.clientWidth;
+      if (!width || !frameWidth || (width === lastWidth && frameWidth === lastFrameWidth)) return;
+      lastWidth = width;
+      lastFrameWidth = frameWidth;
+      const gap = 24;
+      const cardWidth = (width - 2 * gap) / 2.6;
       const step = cardWidth + gap;
-      speed = frame.clientWidth / 24 * (mobile.matches ? 2.15 : 1.25);
+      const distance = step * Number(viewport.dataset.carouselCount ?? 0);
+      const speed = frameWidth / 24 * 3.0517578125;
+      const duration = distance / speed * 1000;
+      const offset = step * 0.1;
+      const previousDuration = Number(animation?.effect?.getTiming().duration) || duration;
+      const progress = ((Number(animation?.currentTime) || 0) % previousDuration) / previousDuration;
       viewport.style.setProperty("--card-width", `${cardWidth}px`);
       viewport.style.setProperty("--card-height", `${cardWidth * 4 / 3}px`);
       viewport.style.setProperty("--gap", `${gap}px`);
-      viewport.style.setProperty("--entry-offset", `${step * 0.1}px`);
-      distance = step * Number(viewport.dataset.carouselCount ?? 0);
       viewport.style.setProperty("--distance", `${distance}px`);
-      viewport.style.setProperty("--duration", `${distance / speed}s`);
-      if (oldDistance) position *= distance / oldDistance;
-      if (mobile.matches) paint();
-      else track.style.removeProperty("transform");
-      updateMotion();
+      viewport.style.setProperty("--duration", `${duration / 1000}s`);
+      const keyframes = [
+        { transform: `translate3d(${-offset}px, 0, 0)` },
+        { transform: `translate3d(${-distance - offset}px, 0, 0)` },
+      ];
+      if (animation) {
+        const effect = animation.effect as KeyframeEffect;
+        effect.setKeyframes(keyframes);
+        effect.updateTiming({ duration });
+      } else {
+        // Transform-only animation runs on the compositor, at the display refresh rate.
+        animation = track.animate(keyframes, { duration, iterations: Infinity, easing: "linear" });
+      }
+      animation.currentTime = progress * duration;
+      updatePlayback();
     };
 
     measure();
     const resize = new ResizeObserver(measure);
     resize.observe(viewport);
     resize.observe(frame);
-    mobile.addEventListener("change", measure);
-    document.addEventListener("visibilitychange", updateMotion);
+    const visibility = new IntersectionObserver(([entry]) => {
+      nearby = entry.isIntersecting;
+      updatePlayback();
+    }, { rootMargin: "120px 0px" });
+    visibility.observe(viewport);
+    reducedMotion.addEventListener("change", updatePlayback);
+    document.addEventListener("visibilitychange", updatePlayback);
     return () => {
-      stop();
+      animation?.cancel();
       resize.disconnect();
-      mobile.removeEventListener("change", measure);
-      document.removeEventListener("visibilitychange", updateMotion);
+      visibility.disconnect();
+      reducedMotion.removeEventListener("change", updatePlayback);
+      document.removeEventListener("visibilitychange", updatePlayback);
     };
   }, [viewportRef]);
 }
