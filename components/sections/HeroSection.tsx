@@ -12,6 +12,7 @@ export function HeroSection() {
       <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.08)_0%,rgba(0,0,0,0.14)_42%,rgba(0,0,0,0.48)_78%,rgba(5,5,5,0.96)_100%)]" />
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(5,5,5,0.01),rgba(5,5,5,0.3)_72%,rgba(5,5,5,0.54)_100%)]" />
       <div className="absolute inset-x-0 bottom-0 h-[32%] bg-gradient-to-t from-ink-black via-ink-black/55 to-transparent" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[42%] bg-[linear-gradient(180deg,#050505_0%,rgba(5,5,5,0.95)_25%,rgba(5,5,5,0.65)_58%,transparent_100%)]" />
 
       <div className="absolute inset-0 z-10 flex items-center justify-center px-5">
         <div

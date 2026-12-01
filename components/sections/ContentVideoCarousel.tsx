@@ -5,8 +5,8 @@ import { useCarouselMotion } from "./useCarouselMotion";
 import { useAlwaysPlayingVideos } from "./useAlwaysPlayingVideos";
 import styles from "./ContentVideoCarousel.module.css";
 
-// Desktop keeps the five individual videos in their folder order.
-const videos = ["novo-01", "novo-02", "novo-03", "novo-04", "novo-05"];
+const mediaPath = "/assets/videos/carrossel-01-12-v4";
+const videos = ["savana", "mgh", "nadia", "angheline", "diego", "carla", "mateus"];
 const renderedVideos = [...videos, videos[0]];
 
 function DesktopCarousel() {
@@ -19,11 +19,11 @@ function DesktopCarousel() {
       <div className={styles.track}>
         <div className={styles.sequence}>
           {renderedVideos.map((file, index) => (
-            <div key={`${file}-${index}`} className={styles.slide} style={{ backgroundImage: `url(/assets/videos/conteudo-novos/${file}.webp)` }}>
+            <div key={`${file}-${index}`} className={styles.slide} style={{ backgroundImage: `url(${mediaPath}/${file}.webp)` }}>
               <video
                 className={styles.video}
-                src={`/assets/videos/conteudo-novos/${file}-hq.mp4`}
-                poster={`/assets/videos/conteudo-novos/${file}.webp`}
+                src={`${mediaPath}/${file}.mp4`}
+                poster={`${mediaPath}/${file}.webp`}
                 width={720} height={1280}
                 autoPlay loop muted playsInline controls={false} controlsList="nodownload nofullscreen noplaybackrate" preload="auto" disablePictureInPicture disableRemotePlayback
               />
@@ -43,11 +43,12 @@ function MobileShowcaseVideo() {
     <div ref={videoRef} className={styles.mobileAsset} data-mobile-showcase aria-hidden="true">
       <video
         className={styles.video}
-        src="/assets/videos/conteudo-novos/o-video-mobile.mp4"
-        poster="/assets/videos/conteudo-novos/o-video-mobile.webp"
+        src={`${mediaPath}/mobile.mp4`}
+        poster={`${mediaPath}/savana.webp`}
         width={720} height={1280}
         autoPlay loop muted playsInline controls={false} controlsList="nodownload nofullscreen noplaybackrate" preload="auto" disablePictureInPicture disableRemotePlayback
       />
+      <span className={styles.watermark}>@vz.recs</span>
     </div>
   );
 }

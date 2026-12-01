@@ -236,3 +236,6 @@
  GET / 200 in 177ms
  GET / 200 in 162ms
  GET / 200 in 95ms
+ GET / 200 in 100ms
+ GET / 200 in 118ms
+ GET / 200 in 142ms

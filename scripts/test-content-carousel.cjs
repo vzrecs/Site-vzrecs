@@ -22,8 +22,8 @@ async function mobileTest(browser, width) {
 
   assert.equal(await page.locator("[data-mobile-showcase]").count(), 1, "Mobile renders the single showcase asset");
   assert.equal(await page.locator("[data-video-carousel]").count(), 0, "Mobile does not mount the desktop carousel");
-  assert.ok(requests.some(url => url.endsWith("/o-video-mobile.mp4")), "Mobile requests O video");
-  assert.ok(requests.every(url => !url.includes("novo-0")), "Mobile does not request desktop carousel videos");
+  assert.ok(requests.some(url => url.endsWith("/carrossel-01-12-v4/mobile.mp4")), "Mobile requests the updated montage");
+  assert.ok(requests.every(url => url.endsWith("/carrossel-01-12-v4/mobile.mp4")), "Mobile requests only the combined video");
 
   const video = page.locator("[data-mobile-showcase] video");
   const initialTime = await video.evaluate(element => element.currentTime);
@@ -40,7 +40,7 @@ async function mobileTest(browser, width) {
   assert.ok(state.currentTime > initialTime + 0.2, "Mobile video starts immediately and keeps playing");
   assert.equal(state.paused, false, "Mobile video is playing");
   assert.equal(state.controls, false, "No native playback controls");
-  assert.ok(state.source.endsWith("/o-video-mobile.mp4"), "Correct mobile asset is active");
+  assert.ok(state.source.endsWith("/carrossel-01-12-v4/mobile.mp4"), "Correct mobile asset is active");
   assert.deepEqual([state.width, state.height], [720, 1280], "Original 720x1280 quality is preserved");
   assert.equal(state.error, undefined, "Video decodes without errors");
 
@@ -63,6 +63,8 @@ async function desktopTest(browser) {
   await page.goto(baseURL, { waitUntil: "networkidle" });
   assert.equal(await page.locator("[data-mobile-showcase]").count(), 0, "Desktop does not mount the mobile asset");
   assert.equal(await page.locator("[data-video-carousel]").count(), 1, "Desktop keeps the carousel");
+  assert.equal(await page.locator("[data-video-carousel]").getAttribute("data-carousel-count"), "7", "Seven videos belong to the carousel");
+  assert.equal(await page.locator("[data-video-carousel] video").count(), 8, "Seven videos plus the first repeated for the loop");
   const track = page.locator("[data-video-carousel] > div");
   await show(page, "[data-video-carousel]");
   const start = await track.evaluate(element => new DOMMatrixReadOnly(getComputedStyle(element).transform).m41);
@@ -70,7 +72,8 @@ async function desktopTest(browser) {
   const end = await track.evaluate(element => new DOMMatrixReadOnly(getComputedStyle(element).transform).m41);
   assert.ok(end < start - 5, "Desktop carousel keeps moving");
   const states = await page.locator("[data-video-carousel] video").evaluateAll(videos => videos.map(video => ({ source: video.currentSrc, paused: video.paused })));
-  assert.ok(states.every(video => video.source.includes("-hq.mp4") && !video.paused), "Desktop HQ videos keep playing");
+  assert.deepEqual(states.map(video => video.source.split("/").pop()), ["savana.mp4", "mgh.mp4", "nadia.mp4", "angheline.mp4", "diego.mp4", "carla.mp4", "mateus.mp4", "savana.mp4"], "Desktop follows the requested order");
+  assert.ok(states.every(video => !video.paused), "Desktop videos keep playing");
   await context.close();
   console.log("Desktop passed");
 }
@@ -87,3 +90,5 @@ async function desktopTest(browser) {
   console.error(error);
   process.exitCode = 1;
 });
+
+
